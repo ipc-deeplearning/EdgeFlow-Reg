@@ -1,0 +1,118 @@
+# BBDM config for MM -> HE virtual staining
+#   Input  A: Mueller matrix (multi-channel .npy, uint16)
+#   Target B: H&E stained image (RGB .png)
+# Architecture params are kept verbatim from the released model:
+#   CondStageParams.in_channels = number of MM channels (16)
+#   UNet.in_channels            = 3 (target) + 16 (condition) = 19
+runner: "BBDMRunner"          # informational; train/infer instantiate the model directly
+training:
+  n_epochs: 200
+  n_steps: 400000
+  save_interval: 20
+  # Sampling runs the full reverse diffusion (200 steps) and spikes GPU memory.
+  # Keep this large (or rely on train.py, which never samples mid-training) to avoid OOM.
+  sample_interval: 50
+  validation_interval: 50
+  accumulate_grad_batches: 2
+
+testing:
+  clip_denoised: True
+  sample_num: 5
+
+data:
+  dataset_name: 'MM_HE_dataset'
+  dataset_type: 'mm_aligned_npy'
+  dataset_config:
+    dataset_path: '../data/MM_HE'
+    image_size: 128
+    channels: 3              # target (B) channels
+    num_channels: 16         # MM (A) channels; must match CondStageParams.in_channels
+    to_normal: True
+    flip: False
+  train:
+    batch_size: 2
+    shuffle: True
+  val:
+    batch_size: 2
+    shuffle: True
+  test:
+    batch_size: 2
+
+model:
+  model_name: "BrownianBridge"
+  model_type: "BBDM"
+  latent_before_quant_conv: False
+  normalize_latent: False
+  only_load_latent_mean_std: False
+
+  EMA:
+    use_ema: True
+    ema_decay: 0.995
+    update_ema_interval: 8
+    start_ema_step: 30000
+
+  CondStageParams:
+    n_stages: 2
+    in_channels: 16
+    out_channels: 16
+
+  BB:
+    optimizer:
+      weight_decay: 0.000
+      optimizer: 'Adam'
+      lr: 1.e-4
+      beta1: 0.9
+
+    lr_scheduler:
+      factor: 0.5
+      patience: 3000
+      threshold: 0.0001
+      cooldown: 3000
+      min_lr: 5.e-7
+
+    params:
+      mt_type: 'linear'
+      objective: 'grad'
+      loss_type: 'l1'
+
+      skip_sample: True
+      sample_type: 'linear'
+      sample_step: 200
+
+      num_timesteps: 1000
+      eta: 1.0
+      max_var: 1.0
+
+      UNetParams:
+        image_size: 128
+        in_channels: 19
+        model_channels: 64
+        out_channels: 3
+        num_res_blocks: 2
+        attention_resolutions: !!python/tuple
+          - 16
+          - 8
+          - 4
+        channel_mult: !!python/tuple
+          - 1
+          - 2
+          - 4
+        conv_resample: True
+        dims: 2
+        num_heads: 8
+        num_head_channels: 64
+        use_scale_shift_norm: True
+        resblock_updown: True
+        use_spatial_transformer: False
+        context_dim:
+        condition_key: "SpatialRescaler"
+
+results:
+  results_path: '../outputs/BBDM_MM_HE'
+  save_output: True
+  sample_at_start: True
+  save_model: True
+  save_optim: True
+  save_interval: 20
+  sample_interval: 50
+  validation_interval: 50

@@ -1,0 +1,24 @@
+# Numerics / I/O
+numpy
+pandas
+openpyxl
+Pillow
+tifffile
+pyyaml
+tqdm
+
+# Deep learning
+torch>=2.0
+torchvision
+
+# Registration (EdgeFlow-Reg)
+opencv-python
+
+# Visualization
+matplotlib
+
+# Virtual staining evaluation (BBDM side)
+lpips
+torch-fidelity
+DISTS_pytorch
+pytorch-msssim

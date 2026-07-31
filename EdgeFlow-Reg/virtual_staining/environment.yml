@@ -1,0 +1,23 @@
+name: mm-he-staining
+channels:
+  - pytorch
+  - conda-forge
+dependencies:
+  - python=3.9
+  - pytorch=1.12
+  - torchvision=0.13
+  - pip
+  - pip:
+      - numpy==1.24
+      - scipy==1.9
+      - pillow==9.4
+      - opencv-python-headless==4.7
+      - tifffile==2023.2.27
+      - pyyaml==6.0
+      - omegaconf==2.3
+      - einops==0.6
+      - tqdm==4.64
+      - lpips==0.1.4
+      - pytorch-msssim==1.0
+      - torch-fidelity==0.3.0
+      - DISTS_pytorch

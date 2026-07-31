@@ -1,0 +1,18 @@
+# Core
+torch>=1.12
+torchvision>=0.13
+numpy>=1.24
+scipy>=1.9
+pillow>=9.0
+opencv-python-headless>=4.7
+tifffile>=2023.2
+pyyaml>=6.0
+omegaconf>=2.3
+einops>=0.6
+tqdm>=4.64
+
+# Evaluation
+lpips>=0.1.4
+pytorch-msssim>=1.0
+torch-fidelity>=0.3.0
+DISTS_pytorch
